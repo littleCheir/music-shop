@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="example.musicserver.mapper.AlbumMapper">
+
+    <insert id="addAlbumMusic">
+        insert into music_shop.album_music (mid, album_id)
+        values
+            <foreach collection="musicList" item="am" separator=",">
+                (#{am.mid}, #{am.albumId})
+            </foreach>
+    </insert>
+
+    <update id="updateAlbum">
+        update music_shop.album
+        <set>
+            <if test="aname != null">
+                aname = #{aname},
+            </if>
+            <if test="singerId != null">
+                singer_id = #{singerId},
+            </if>
+            <if test="price != null">
+                price = #{price},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        where album_id = #{albumId}
+    </update>
+
+    <select id="getAlbumList" resultType="example.musicpojo.vo.AlbumPageQueryVO">
+        select a.*, s.sname as singer from album a left join music_shop.singer s
+            on a.singer_id = s.singer_id
+        <where>
+            <if test="albumId != null">
+                a.album_id = #{albumId}
+            </if>
+            <if test="aname != null">
+                and a.aname like concat('%',#{aname},'%')
+            </if>
+            <if test="singerId != null">
+                and a.singer_id = #{singerId}
+            </if>
+            <if test="startTime != null">
+                and a.create_time >= #{startTime}
+            </if>
+        </where>
+    </select>
+    <select id="getAlbumMusic" resultType="example.musicpojo.vo.AlbumMusicDetailVO">
+        select m.mname from music_shop.album_music am
+            left join music_shop.music m on am.mid = m.mid
+        where am.album_id = #{albumId}
+    </select>
+</mapper>

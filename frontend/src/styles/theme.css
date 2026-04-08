@@ -1,0 +1,103 @@
+:root {
+  /* 浅色主题 */
+  --primary-color: #409EFF;
+  --secondary-color: #67C23A;
+  --warning-color: #E6A23C;
+  --danger-color: #F56C6C;
+  --info-color: #909399;
+  
+  --background-color: #FFFFFF;
+  --text-color: #303133;
+  --border-color: #DCDFE6;
+  --hover-color: #ECF5FF;
+  
+  --header-bg: #FFFFFF;
+  --sidebar-bg: #FFFFFF;
+  --content-bg: #F5F7FA;
+}
+
+/* 深色主题 */
+.dark-theme {
+  --primary-color: #409EFF;
+  --secondary-color: #67C23A;
+  --warning-color: #E6A23C;
+  --danger-color: #F56C6C;
+  --info-color: #909399;
+  
+  --background-color: #1F1F1F;
+  --text-color: #E4E7ED;
+  --border-color: #4E4E4E;
+  --hover-color: #303133;
+  
+  --header-bg: #2C2C2C;
+  --sidebar-bg: #2C2C2C;
+  --content-bg: #1F1F1F;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+.el-header, .el-footer {
+  background-color: var(--header-bg);
+  color: var(--text-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.el-aside {
+  background-color: var(--sidebar-bg);
+  border-right: 1px solid var(--border-color);
+}
+
+.el-main {
+  background-color: var(--content-bg);
+  color: var(--text-color);
+}
+
+.el-menu {
+  background-color: var(--sidebar-bg);
+  border-right: none;
+}
+
+.el-menu-item {
+  color: var(--text-color);
+}
+
+.el-menu-item:hover {
+  background-color: var(--hover-color);
+}
+
+.el-menu-item.is-active {
+  color: var(--primary-color);
+  background-color: var(--hover-color);
+}
+
+.el-card {
+  background-color: var(--background-color);
+  border: 1px solid var(--border-color);
+}
+
+.el-input__wrapper {
+  background-color: var(--background-color);
+  border: 1px solid var(--border-color);
+}
+
+.el-button {
+  transition: all 0.3s ease;
+}
+
+/* 响应式设计 */
+@media screen and (max-width: 768px) {
+  .el-aside {
+    width: 100% !important;
+    height: auto !important;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .el-main {
+    padding: 10px;
+  }
+}

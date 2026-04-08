@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="example.musicserver.mapper.UserMapper">
+
+    <update id="update">
+        update user
+        <set>
+            <if test="username != null">
+                username = #{username},
+            </if>
+            <if test="password != null">
+                password = #{password},
+            </if>
+            <if test="gender != null">
+                gender = #{gender},
+            </if>
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="role != null">
+                role = #{role},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        where uid = #{uid}
+    </update>
+
+    <delete id="delete">
+        delete from music_shop.user
+        where uid in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getByCondition" resultType="example.musicpojo.entity.User">
+        select * from music_shop.user
+        <where>
+            <if test="uid != null">
+                and uid = #{uid}
+            </if>
+            <if test="username != null">
+                and username like concat('%',#{username},'%')
+            </if>
+            <if test="phone != null">
+                and phone like concat('%',#{phone},'%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="role != null">
+                and role = #{role}
+            </if>
+            <if test="gender != null">
+                and gender = #{gender}
+            </if>
+            <if test="createTime != null and updateTime != null">
+                and create_time between #{createTime} and #{updateTime}
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

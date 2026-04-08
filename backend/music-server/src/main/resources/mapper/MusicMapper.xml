@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="example.musicserver.mapper.MusicMapper">
+
+    <update id="update">
+        update music_shop.music
+        <set>
+            <if test="mname != null">
+                mname = #{mname},
+            </if>
+            <if test="singerId != null">
+                singer_id = #{singerId},
+            </if>
+            <if test="categoryId != null">
+                category_id = #{categoryId},
+            </if>
+            <if test="duration != null">
+                duration = #{duration},
+            </if>
+            <if test="playCount != null">
+                play_count = #{playCount},
+            </if>
+            <if test="price != null">
+                price = #{price},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        where mid = #{mid}
+    </update>
+    <delete id="delete">
+        delete from music_shop.music where mid in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getMusicList" resultType="example.musicpojo.vo.MusicPageQueryVO">
+        select m.*, s.sname as singer, a.aname as album, c.cname as category from music_shop.music m
+        left join music_shop.singer s on m.singer_id = s.singer_id
+        left join music_shop.album_music am on m.mid = am.mid
+        left join music_shop.album a on am.album_id = a.album_id
+        left join music_shop.category c on m.category_id = c.category_id
+        <where>
+            <if test="mname != null">
+                and m.mname like concat('%',#{mname},'%')
+            </if>
+            <if test="singerId != null">
+                and m.singer_id = #{singerId}
+            </if>
+            <if test="categoryId != null">
+                and m.category_id = #{categoryId}
+            </if>
+        </where>
+    </select>
+
+    <select id="getCollectionList" resultType="example.musicpojo.entity.Collection">
+        select c.*,
+               case c.kind
+                   when 1 then a.aname
+                   when 2 then m.mname
+               end as moaName
+        from music_shop.collection c
+        left join music_shop.album a on c.kind = 1 and c.moa_id = a.album_id
+        left join music_shop.music m on c.kind = 2 and c.moa_id = m.mid
+        where uid = #{uid}
+    </select>
+    <select id="getMusicCountByMusicId" resultType="java.lang.Integer">
+        select count(*) from music_shop.album_music where mid in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        group by mid
+    </select>
+
+</mapper>

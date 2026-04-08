@@ -1,0 +1,316 @@
+<template>
+  <div class="music-container">
+    <!-- 搜索和筛选 -->
+    <div class="search-filter-section">
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-input
+            v-model="searchQuery"
+            placeholder="搜索音乐"
+            prefix-icon="Search"
+            @keyup.enter="handleSearch"
+          >
+            <template #append>
+              <el-button type="primary" @click="handleSearch">搜索</el-button>
+            </template>
+          </el-input>
+        </el-col>
+        <el-col :span="12">
+          <el-select v-model="categoryId" placeholder="选择分类" @change="handleSearch">
+            <el-option label="全部" value="" />
+            <el-option 
+              v-for="category in categoryList" 
+              :key="category.categoryId" 
+              :label="category.cname" 
+              :value="category.categoryId" 
+            />
+          </el-select>
+        </el-col>
+      </el-row>
+    </div>
+
+    <!-- 音乐列表 -->
+    <div class="music-list-section">
+      <el-row :gutter="20">
+        <el-col :xs="12" :sm="8" :md="6" :lg="4" v-for="music in musicList" :key="music.mid">
+          <el-card class="music-card">
+            <template #header>
+              <div class="card-header">
+                <h3>{{ music.mname }}</h3>
+              </div>
+            </template>
+            <div class="card-body">
+              <p class="singer">{{ music.singer }}</p>
+                    <p class="category">{{ music.category }}</p>
+                    <p class="price">¥{{ music.price }}</p>
+                    <el-button type="primary" size="small" @click="addToCart(music)">
+                      加入购物车
+                    </el-button>
+                    <el-button type="success" size="small" @click="addToCollection(music)">
+                      收藏
+                    </el-button>
+                    <el-button type="info" size="small" @click="viewMusicDetail(music)">
+                      查看详情
+                    </el-button>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+    </div>
+
+    <!-- 分页 -->
+    <div class="pagination-section">
+      <el-pagination
+        v-model:current-page="currentPage"
+        v-model:page-size="pageSize"
+        :page-sizes="[12, 24, 36]"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="total"
+        prev-text="上一页"
+        next-text="下一页"
+        :page-size-options="['12条', '24条', '36条']"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
+    </div>
+    
+    <!-- 音乐详情弹窗 -->
+    <el-dialog
+      v-model="dialogVisible"
+      :title="currentMusic.mname"
+      width="80%"
+    >
+      <div v-if="currentMusic.mid">
+        <p><strong>歌手：</strong>{{ currentMusic.singer }}</p>
+        <p><strong>分类：</strong>{{ currentMusic.category }}</p>
+        <p><strong>专辑：</strong>{{ currentMusic.album }}</p>
+        <p><strong>时长：</strong>{{ formatDuration(currentMusic.duration) }}</p>
+        <p><strong>播放量：</strong>{{ currentMusic.playCount }}</p>
+        <p><strong>价格：</strong>¥{{ currentMusic.price }}</p>
+        <p><strong>创建时间：</strong>{{ formatDate(currentMusic.createTime) }}</p>
+        <p><strong>更新时间：</strong>{{ formatDate(currentMusic.updateTime) }}</p>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { getMusicList } from '../api/music'
+import { addToCart } from '../api/cart'
+import { addMusicToCollection } from '../api/music'
+
+const router = useRouter()
+const route = useRoute()
+
+const searchQuery = ref('')
+const categoryId = ref('')
+const musicList = ref([])
+const currentPage = ref(1)
+const pageSize = ref(12)
+const total = ref(0)
+
+// 音乐详情
+const dialogVisible = ref(false)
+const currentMusic = ref({})
+
+
+
+// 加载音乐列表
+const loadMusicList = async () => {
+  try {
+    const params = {
+      page: currentPage.value,
+      pageSize: pageSize.value,
+      mname: searchQuery.value,
+      categoryId: categoryId.value
+    }
+
+    const res = await getMusicList(params)
+    if (res.code === 1) {
+      musicList.value = res.data.rows || []
+      total.value = res.data.total || 0
+    }
+  } catch (error) {
+    console.error('加载音乐列表失败:', error)
+  }
+}
+
+// 搜索
+const handleSearch = () => {
+  currentPage.value = 1
+  loadMusicList()
+}
+
+// 分页处理
+const handleSizeChange = (size: number) => {
+  pageSize.value = size
+  currentPage.value = 1
+  loadMusicList()
+}
+
+const handleCurrentChange = (current: number) => {
+  currentPage.value = current
+  loadMusicList()
+}
+
+
+
+// 加入购物车
+const addToCart = async (music: any) => {
+  try {
+    const user = localStorage.getItem('user')
+    if (!user) {
+      router.push('/login')
+      return
+    }
+
+    const userObj = JSON.parse(user)
+    const data = {
+      uid: userObj.uid || 1, // 临时ID，实际应该从用户信息中获取
+      kind: 1, // 1表示音乐
+      moaId: music.mid,
+      price: music.price
+    }
+
+    const res = await addToCart(data)
+    if (res.code === 200) {
+      ElMessage.success('添加到购物车成功')
+    }
+  } catch (error) {
+    console.error('添加到购物车失败:', error)
+    ElMessage.error('添加到购物车失败')
+  }
+}
+
+// 收藏音乐
+const addToCollection = async (music: any) => {
+  try {
+    const user = localStorage.getItem('user')
+    if (!user) {
+      router.push('/login')
+      return
+    }
+
+    const userObj = JSON.parse(user)
+    const data = {
+      uid: userObj.uid || 1, // 临时ID，实际应该从用户信息中获取
+      kind: 1, // 1表示音乐
+      moaId: music.mid
+    }
+
+    const res = await addMusicToCollection(data)
+    if (res.code === 200) {
+      ElMessage.success('收藏成功')
+    }
+  } catch (error) {
+    console.error('收藏失败:', error)
+    ElMessage.error('收藏失败')
+  }
+}
+
+// 查看音乐详情
+const viewMusicDetail = (music: any) => {
+  currentMusic.value = music
+  dialogVisible.value = true
+}
+
+// 格式化时长
+const formatDuration = (seconds: number) => {
+  const minutes = Math.floor(seconds / 60)
+  const remainingSeconds = seconds % 60
+  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`
+}
+
+// 格式化日期
+const formatDate = (dateArray: number[]) => {
+  if (!dateArray || dateArray.length < 3) return ''
+  const [year, month, day, hour = 0, minute = 0, second = 0] = dateArray
+  return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')} ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}:${second.toString().padStart(2, '0')}`
+}
+
+// 初始化
+onMounted(() => {
+  // 从路由参数中获取搜索关键词
+  if (route.query.search) {
+    searchQuery.value = route.query.search as string
+  }
+  loadMusicList()
+})
+</script>
+
+<style scoped>
+.music-container {
+  padding: 20px 0;
+}
+
+.search-filter-section {
+  margin-bottom: 30px;
+}
+
+.music-list-section {
+  margin-bottom: 30px;
+}
+
+.music-card {
+  transition: all 0.3s ease;
+}
+
+.music-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.card-body {
+  padding: 15px 0;
+}
+
+.singer, .category {
+  margin: 10px 0;
+  color: var(--info-color);
+}
+
+.price {
+  margin: 10px 0;
+  font-weight: bold;
+  color: var(--danger-color);
+}
+
+.card-body .el-button {
+  margin-right: 10px;
+  margin-top: 10px;
+}
+
+.pagination-section {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+@media screen and (max-width: 768px) {
+  .music-container {
+    padding: 10px 0;
+  }
+  
+  .search-filter-section {
+    margin-bottom: 20px;
+  }
+  
+  .card-header h3 {
+    font-size: 14px;
+  }
+}
+</style>

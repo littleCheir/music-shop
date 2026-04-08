@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="example.musicserver.mapper.ShoppingCartMapper">
+
+    <delete id="delete">
+        delete from music_shop.shopping_cart where spid in
+        <foreach collection="spid" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="findAll" resultType="example.musicpojo.vo.ShoppingCartVO">
+        select
+            s.*,
+            case
+                when s.kind = 1 then a.aname
+                when s.kind = 2 then m.mname
+                else '未知类型'
+                end as name
+        from music_shop.shopping_cart s
+                 left join music_shop.album a on s.kind = 1 and s.moa_id = a.album_id
+                 left join music_shop.music m on s.kind = 2 and s.moa_id = m.mid
+        where s.uid = #{uid}
+    </select>
+
+    <select id="getByUid" resultType="example.musicpojo.entity.ShoppingCart">
+        select s.*,
+               case
+                   when s.kind = 1 then m.price
+                   when s.kind = 2 then a.price
+                   end as maoPrice
+        from music_shop.shopping_cart s
+                 left join music_shop.music m
+                           on s.kind = 1 and s.moa_id = m.mid
+                 left join music_shop.album a
+                           on s.kind = 2 and s.moa_id = a.album_id
+        where uid = #{uid}
+    </select>
+
+</mapper>

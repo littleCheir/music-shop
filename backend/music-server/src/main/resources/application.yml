@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    druid:
+      url: jdbc:mysql://localhost:3306/music_shop?allowPublicKeyRetrieval=true&serverTimezone=UTC
+      username: root
+      password: 1234
+      driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  mapper-locations: classpath:mapper/**/*.xml
+
+shop:
+  jwt:
+    admin-secret-key: adminadminadminadminadminadminadminadminadminadmin
+    admin-ttl: 72000000000000
+    admin-token-name: token
+    user-secret-key: useruseruseruseruseruseruseruseruseruser
+    user-ttl: 72000000000000
+    user-token-name: authentication
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs

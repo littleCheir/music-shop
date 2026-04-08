@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="example.musicserver.mapper.SingerMapper">
+
+    <update id="update">
+        update singer
+        <set>
+            <if test="sname != null">
+                sname = #{sname},
+            </if>
+            <if test="gender != null">
+                gender = #{gender},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        where singer_id = #{singerId}
+    </update>
+
+    <delete id="delete">
+        delete from music_shop.singer where singer_id in
+        <foreach item="id" collection="ids" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getSingerList" resultType="example.musicpojo.entity.Singer">
+        select * from singer
+        <where>
+            <if test="sname != null">
+                and sname like concat('%', #{sname}, '%')
+            </if>
+            <if test="gender != null">
+                and gender = #{gender}
+            </if>
+        </where>
+    </select>
+    <select id="getMusicCountBySingerId" resultType="java.lang.Integer">
+        select count(*) from music
+        <where>
+            singer_id in
+            <foreach collection="ids" item="id" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </where>
+        group by singer_id
+    </select>
+
+</mapper>
