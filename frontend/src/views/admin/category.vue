@@ -21,7 +21,7 @@
             <el-button type="primary" size="small" @click="editCategory(scope.row)">
               编辑
             </el-button>
-            <el-button type="danger" size="small" @click="deleteCategory(scope.row.categoryId)">
+            <el-button type="danger" size="small" @click="deleteCategory(scope.row)">
               删除
             </el-button>
           </template>
@@ -52,7 +52,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { categoryApi } from '../../api'
 
 const categoryList = ref([])
 
@@ -72,15 +73,10 @@ const categoryRules = {
 // 加载分类列表
 const loadCategoryList = async () => {
   try {
-    // 这里应该调用后端API获取分类列表
-    // 暂时使用模拟数据
-    categoryList.value = [
-      { categoryId: 1, cname: '流行' },
-      { categoryId: 2, cname: '摇滚' },
-      { categoryId: 3, cname: '嘻哈' },
-      { categoryId: 4, cname: '古典' },
-      { categoryId: 5, cname: '爵士' }
-    ]
+    const response = await categoryApi.getCategoryList()
+    if (response.code === 1) {
+      categoryList.value = response.data || []
+    }
   } catch (error) {
     console.error('加载分类列表失败:', error)
     ElMessage.error('加载分类列表失败')
@@ -111,8 +107,22 @@ const saveCategory = async () => {
   
   try {
     await categoryFormRef.value.validate()
-    // 这里应该调用后端API保存分类
-    ElMessage.success(editingCategory.value ? '编辑分类成功' : '添加分类成功')
+    if (editingCategory.value) {
+      // 编辑分类
+      const response = await categoryApi.updateCategory({
+        categoryId: editingCategory.value.categoryId,
+        ...categoryForm.value
+      })
+      if (response.code === 1) {
+        ElMessage.success('编辑分类成功')
+      }
+    } else {
+      // 添加分类
+      const response = await categoryApi.addCategory(categoryForm.value)
+      if (response.code === 1) {
+        ElMessage.success('添加分类成功')
+      }
+    }
     addCategoryVisible.value = false
     loadCategoryList()
   } catch (error) {
@@ -122,14 +132,27 @@ const saveCategory = async () => {
 }
 
 // 删除分类
-const deleteCategory = async (categoryId: number) => {
+const deleteCategory = async (category: any) => {
   try {
-    // 这里应该调用后端API删除分类
-    ElMessage.success('删除分类成功')
-    loadCategoryList()
+    await ElMessageBox.confirm(
+      `确定要删除分类 "${category.cname}" 吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    const response = await categoryApi.deleteCategory([category.categoryId])
+    if (response.code === 1) {
+      ElMessage.success('删除分类成功')
+      loadCategoryList()
+    }
   } catch (error) {
-    console.error('删除分类失败:', error)
-    ElMessage.error('删除分类失败')
+    if (error !== 'cancel') {
+      console.error('删除分类失败:', error)
+      ElMessage.error('删除分类失败')
+    }
   }
 }
 

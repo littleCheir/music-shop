@@ -50,7 +50,7 @@
             <el-button type="primary" size="small" @click="editUser(scope.row)">
               编辑
             </el-button>
-            <el-button type="danger" size="small" @click="deleteUser(scope.row.userId)">
+            <el-button type="danger" size="small" @click="deleteUser(scope.row)">
               {{ scope.row.status === 1 ? '禁用' : '启用' }}
             </el-button>
           </template>
@@ -109,7 +109,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { userApi } from '../../api'
 
 const userList = ref([])
 const currentPage = ref(1)
@@ -145,14 +146,15 @@ const userRules = {
 // 加载用户列表
 const loadUserList = async () => {
   try {
-    // 这里应该调用后端API获取用户列表
-    // 暂时使用模拟数据
-    userList.value = [
-      { userId: 1, username: 'admin', role: 1, status: 1, createTime: '2025-01-01 10:00:00' },
-      { userId: 2, username: 'user01', role: 0, status: 1, createTime: '2025-01-02 11:00:00' },
-      { userId: 3, username: 'user02', role: 0, status: 1, createTime: '2025-01-03 12:00:00' }
-    ]
-    total.value = userList.value.length
+    const response = await userApi.getUserList({
+      page: currentPage.value,
+      pageSize: pageSize.value,
+      username: searchQuery.value
+    })
+    if (response.code === 1) {
+      userList.value = response.data.rows || []
+      total.value = response.data.total || 0
+    }
   } catch (error) {
     console.error('加载用户列表失败:', error)
     ElMessage.error('加载用户列表失败')
@@ -207,8 +209,22 @@ const saveUser = async () => {
   
   try {
     await userFormRef.value.validate()
-    // 这里应该调用后端API保存用户
-    ElMessage.success(editingUser.value ? '编辑用户成功' : '添加用户成功')
+    if (editingUser.value) {
+      // 编辑用户
+      const response = await userApi.updateUser({
+        userId: editingUser.value.userId,
+        ...userForm.value
+      })
+      if (response.code === 1) {
+        ElMessage.success('编辑用户成功')
+      }
+    } else {
+      // 添加用户
+      const response = await userApi.addUser(userForm.value)
+      if (response.code === 1) {
+        ElMessage.success('添加用户成功')
+      }
+    }
     addUserVisible.value = false
     loadUserList()
   } catch (error) {
@@ -217,15 +233,32 @@ const saveUser = async () => {
   }
 }
 
-// 删除用户
-const deleteUser = async (userId: number) => {
+// 删除用户（启用/禁用）
+const deleteUser = async (user: any) => {
+  const action = user.status === 1 ? '禁用' : '启用'
   try {
-    // 这里应该调用后端API删除用户
-    ElMessage.success('操作成功')
-    loadUserList()
+    await ElMessageBox.confirm(
+      `确定要${action}用户 "${user.username}" 吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    const response = await userApi.updateUserStatusOrRole({
+      userId: user.userId,
+      status: user.status === 1 ? 0 : 1
+    })
+    if (response.code === 1) {
+      ElMessage.success(`${action}成功`)
+      loadUserList()
+    }
   } catch (error) {
-    console.error('操作失败:', error)
-    ElMessage.error('操作失败')
+    if (error !== 'cancel') {
+      console.error('操作失败:', error)
+      ElMessage.error('操作失败')
+    }
   }
 }
 

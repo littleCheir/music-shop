@@ -1,9 +1,29 @@
-// Token管理模块，用于在内存中存储和管理token
-import { ref } from 'vue'
+// Token管理模块，用于在本地存储中存储和管理token
+import { ref, watch } from 'vue'
 
 class TokenManager {
-  private token = ref<string | null>(null);
-  private user = ref<{ username: string; role: number } | null>(null);
+  private token = ref<string | null>(localStorage.getItem('token'));
+  private user = ref<{ username: string; role: number } | null>(localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')!) : null);
+
+  constructor() {
+    // 监听token变化，同步到localStorage
+    watch(this.token, (newToken) => {
+      if (newToken) {
+        localStorage.setItem('token', newToken);
+      } else {
+        localStorage.removeItem('token');
+      }
+    });
+
+    // 监听user变化，同步到localStorage
+    watch(this.user, (newUser) => {
+      if (newUser) {
+        localStorage.setItem('user', JSON.stringify(newUser));
+      } else {
+        localStorage.removeItem('user');
+      }
+    });
+  }
 
   // 设置token
   setToken(token: string): void {

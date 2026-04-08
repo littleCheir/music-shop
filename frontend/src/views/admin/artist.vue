@@ -39,13 +39,17 @@
             {{ scope.row.gender === 1 ? '男' : '女' }}
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="200" />
+        <el-table-column label="创建时间" width="200">
+          <template #default="scope">
+            {{ formatTime(scope.row.createTime) }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="200">
           <template #default="scope">
             <el-button type="primary" size="small" @click="editArtist(scope.row)">
               编辑
             </el-button>
-            <el-button type="danger" size="small" @click="deleteArtist(scope.row.singerId)">
+            <el-button type="danger" size="small" @click="deleteArtist(scope.row)">
               删除
             </el-button>
           </template>
@@ -95,7 +99,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { singerApi } from '../../api'
 
 const artistList = ref([])
 const currentPage = ref(1)
@@ -120,17 +125,37 @@ const artistRules = {
   ]
 }
 
+// 格式化时间
+const formatTime = (timeArray: number[] | string | null) => {
+  if (!timeArray) {
+    return ''
+  }
+  
+  // 如果是字符串，直接返回
+  if (typeof timeArray === 'string') {
+    return timeArray
+  }
+  
+  // 如果是数组，转换为时间格式
+  if (timeArray.length !== 6) {
+    return ''
+  }
+  const [year, month, day, hour, minute, second] = timeArray
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`
+}
+
 // 加载歌手列表
 const loadArtistList = async () => {
   try {
-    // 这里应该调用后端API获取歌手列表
-    // 暂时使用模拟数据
-    artistList.value = [
-      { singerId: 59, sname: '周杰伦', gender: 1, createTime: '2025-02-01 10:00:00' },
-      { singerId: 60, sname: '孙燕姿', gender: 2, createTime: '2025-02-02 11:00:00' },
-      { singerId: 61, sname: '林俊杰', gender: 1, createTime: '2025-02-03 12:00:00' }
-    ]
-    total.value = artistList.value.length
+    const response = await singerApi.getSingerList({
+      page: currentPage.value,
+      pageSize: pageSize.value,
+      sname: searchQuery.value
+    })
+    if (response.code === 1) {
+      artistList.value = response.data.rows || []
+      total.value = response.data.total || 0
+    }
   } catch (error) {
     console.error('加载歌手列表失败:', error)
     ElMessage.error('加载歌手列表失败')
@@ -181,8 +206,22 @@ const saveArtist = async () => {
   
   try {
     await artistFormRef.value.validate()
-    // 这里应该调用后端API保存歌手
-    ElMessage.success(editingArtist.value ? '编辑歌手成功' : '添加歌手成功')
+    if (editingArtist.value) {
+      // 编辑歌手
+      const response = await singerApi.updateSinger({
+        singerId: editingArtist.value.singerId,
+        ...artistForm.value
+      })
+      if (response.code === 1) {
+        ElMessage.success('编辑歌手成功')
+      }
+    } else {
+      // 添加歌手
+      const response = await singerApi.addSinger(artistForm.value)
+      if (response.code === 1) {
+        ElMessage.success('添加歌手成功')
+      }
+    }
     addArtistVisible.value = false
     loadArtistList()
   } catch (error) {
@@ -192,14 +231,27 @@ const saveArtist = async () => {
 }
 
 // 删除歌手
-const deleteArtist = async (singerId: number) => {
+const deleteArtist = async (artist: any) => {
   try {
-    // 这里应该调用后端API删除歌手
-    ElMessage.success('删除歌手成功')
-    loadArtistList()
+    await ElMessageBox.confirm(
+      `确定要删除歌手 "${artist.sname}" 吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    const response = await singerApi.deleteSinger([artist.singerId])
+    if (response.code === 1) {
+      ElMessage.success('删除歌手成功')
+      loadArtistList()
+    }
   } catch (error) {
-    console.error('删除歌手失败:', error)
-    ElMessage.error('删除歌手失败')
+    if (error !== 'cancel') {
+      console.error('删除歌手失败:', error)
+      ElMessage.error('删除歌手失败')
+    }
   }
 }
 

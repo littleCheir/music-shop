@@ -44,7 +44,7 @@
             <el-button type="primary" size="small" @click="editMusic(scope.row)">
               编辑
             </el-button>
-            <el-button type="danger" size="small" @click="deleteMusic(scope.row.mid)">
+            <el-button type="danger" size="small" @click="deleteMusic(scope.row)">
               删除
             </el-button>
           </template>
@@ -103,7 +103,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { musicApi } from '../../api'
 
 const musicList = ref([])
 const currentPage = ref(1)
@@ -147,14 +148,15 @@ const musicRules = {
 // 加载音乐列表
 const loadMusicList = async () => {
   try {
-    // 这里应该调用后端API获取音乐列表
-    // 暂时使用模拟数据
-    musicList.value = [
-      { mid: 1, mname: '七里香', singer: '孙燕姿', category: '宗教音乐', album: '专辑一', duration: 266, price: 10, playCount: 1250000 },
-      { mid: 2, mname: '晴天', singer: '周杰伦', category: '金属', album: '专辑一', duration: 297, price: 10, playCount: 1890000 },
-      { mid: 3, mname: '遇见', singer: '周杰伦', category: '流行', album: '专辑一', duration: 211, price: 10, playCount: 980000 }
-    ]
-    total.value = musicList.value.length
+    const response = await musicApi.getMusicList({
+      page: currentPage.value,
+      pageSize: pageSize.value,
+      mname: searchQuery.value
+    })
+    if (response.code === 1) {
+      musicList.value = response.data.rows || []
+      total.value = response.data.total || 0
+    }
   } catch (error) {
     console.error('加载音乐列表失败:', error)
     ElMessage.error('加载音乐列表失败')
@@ -213,8 +215,22 @@ const saveMusic = async () => {
   
   try {
     await musicFormRef.value.validate()
-    // 这里应该调用后端API保存音乐
-    ElMessage.success(editingMusic.value ? '编辑音乐成功' : '添加音乐成功')
+    if (editingMusic.value) {
+      // 编辑音乐
+      const response = await musicApi.updateMusic({
+        mid: editingMusic.value.mid,
+        ...musicForm.value
+      })
+      if (response.code === 1) {
+        ElMessage.success('编辑音乐成功')
+      }
+    } else {
+      // 添加音乐
+      const response = await musicApi.addMusic(musicForm.value)
+      if (response.code === 1) {
+        ElMessage.success('添加音乐成功')
+      }
+    }
     addMusicVisible.value = false
     loadMusicList()
   } catch (error) {
@@ -224,14 +240,27 @@ const saveMusic = async () => {
 }
 
 // 删除音乐
-const deleteMusic = async (mid: number) => {
+const deleteMusic = async (music: any) => {
   try {
-    // 这里应该调用后端API删除音乐
-    ElMessage.success('删除音乐成功')
-    loadMusicList()
+    await ElMessageBox.confirm(
+      `确定要删除音乐 "${music.mname}" 吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    const response = await musicApi.deleteMusic([music.mid])
+    if (response.code === 1) {
+      ElMessage.success('删除音乐成功')
+      loadMusicList()
+    }
   } catch (error) {
-    console.error('删除音乐失败:', error)
-    ElMessage.error('删除音乐失败')
+    if (error !== 'cancel') {
+      console.error('删除音乐失败:', error)
+      ElMessage.error('删除音乐失败')
+    }
   }
 }
 

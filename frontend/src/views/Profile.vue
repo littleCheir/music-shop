@@ -198,16 +198,18 @@ const handleCurrentChange = (current: number) => {
 // 获取订单状态文本
 const getOrderStatusText = (status: number) => {
   switch (status) {
-    case 0:
-      return '待付款'
     case 1:
-      return '已付款'
+      return '已支付'
     case 2:
-      return '已发货'
+      return '已确认'
     case 3:
-      return '已完成'
+      return '已发货'
     case 4:
+      return '已完成'
+    case 5:
       return '已取消'
+    case 6:
+      return '退款'
     default:
       return '未知状态'
   }

@@ -203,10 +203,24 @@ onMounted(() => {
   }
   
   // 添加滚动事件监听器到main-content元素
-  const mainContent = document.querySelector('.main-content')
-  if (mainContent) {
-    mainContent.addEventListener('scroll', handleScroll)
+  const addScrollListener = () => {
+    const mainContent = document.querySelector('.main-content')
+    if (mainContent) {
+      // 先移除可能存在的监听器，避免重复添加
+      mainContent.removeEventListener('scroll', handleScroll)
+      // 添加新的监听器
+      mainContent.addEventListener('scroll', handleScroll)
+    }
   }
+  
+  // 初始添加
+  addScrollListener()
+  
+  // 监听路由变化，确保每次路由切换后都重新添加监听器
+  router.afterEach(() => {
+    // 延迟执行，确保DOM已经更新
+    setTimeout(addScrollListener, 100)
+  })
 })
 
 // 清理

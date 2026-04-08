@@ -36,13 +36,17 @@
         <el-table-column prop="aname" label="专辑名称" width="200" />
         <el-table-column prop="singer" label="歌手" width="150" />
         <el-table-column prop="price" label="价格" width="100" />
-        <el-table-column prop="createTime" label="创建时间" width="200" />
+        <el-table-column label="创建时间" width="200">
+          <template #default="scope">
+            {{ formatTime(scope.row.createTime) }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="200">
           <template #default="scope">
             <el-button type="primary" size="small" @click="editAlbum(scope.row)">
               编辑
             </el-button>
-            <el-button type="danger" size="small" @click="deleteAlbum(scope.row.albumId)">
+            <el-button type="danger" size="small" @click="deleteAlbum(scope.row)">
               删除
             </el-button>
           </template>
@@ -92,7 +96,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { albumApi } from '../../api'
 
 const albumList = ref([])
 const currentPage = ref(1)
@@ -121,17 +126,37 @@ const albumRules = {
   ]
 }
 
+// 格式化时间
+const formatTime = (timeArray: number[] | string | null) => {
+  if (!timeArray) {
+    return ''
+  }
+  
+  // 如果是字符串，直接返回
+  if (typeof timeArray === 'string') {
+    return timeArray
+  }
+  
+  // 如果是数组，转换为时间格式
+  if (timeArray.length !== 6) {
+    return ''
+  }
+  const [year, month, day, hour, minute, second] = timeArray
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`
+}
+
 // 加载专辑列表
 const loadAlbumList = async () => {
   try {
-    // 这里应该调用后端API获取专辑列表
-    // 暂时使用模拟数据
-    albumList.value = [
-      { albumId: 1, aname: '专辑一', singer: '孙燕姿', price: 25, createTime: '2025-01-01 10:00:00' },
-      { albumId: 2, aname: '专辑二', singer: '林俊杰', price: 25, createTime: '2025-01-02 11:00:00' },
-      { albumId: 3, aname: '专辑三', singer: '蔡依林', price: 25, createTime: '2025-01-03 12:00:00' }
-    ]
-    total.value = albumList.value.length
+    const response = await albumApi.getAlbumList({
+      page: currentPage.value,
+      pageSize: pageSize.value,
+      aname: searchQuery.value
+    })
+    if (response.code === 1) {
+      albumList.value = response.data.rows || []
+      total.value = response.data.total || 0
+    }
   } catch (error) {
     console.error('加载专辑列表失败:', error)
     ElMessage.error('加载专辑列表失败')
@@ -184,8 +209,22 @@ const saveAlbum = async () => {
   
   try {
     await albumFormRef.value.validate()
-    // 这里应该调用后端API保存专辑
-    ElMessage.success(editingAlbum.value ? '编辑专辑成功' : '添加专辑成功')
+    if (editingAlbum.value) {
+      // 编辑专辑
+      const response = await albumApi.updateAlbum({
+        albumId: editingAlbum.value.albumId,
+        ...albumForm.value
+      })
+      if (response.code === 1) {
+        ElMessage.success('编辑专辑成功')
+      }
+    } else {
+      // 添加专辑
+      const response = await albumApi.addAlbum(albumForm.value)
+      if (response.code === 1) {
+        ElMessage.success('添加专辑成功')
+      }
+    }
     addAlbumVisible.value = false
     loadAlbumList()
   } catch (error) {
@@ -195,14 +234,27 @@ const saveAlbum = async () => {
 }
 
 // 删除专辑
-const deleteAlbum = async (albumId: number) => {
+const deleteAlbum = async (album: any) => {
   try {
-    // 这里应该调用后端API删除专辑
-    ElMessage.success('删除专辑成功')
-    loadAlbumList()
+    await ElMessageBox.confirm(
+      `确定要删除专辑 "${album.aname}" 吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    const response = await albumApi.deleteAlbum(album.albumId)
+    if (response.code === 1) {
+      ElMessage.success('删除专辑成功')
+      loadAlbumList()
+    }
   } catch (error) {
-    console.error('删除专辑失败:', error)
-    ElMessage.error('删除专辑失败')
+    if (error !== 'cancel') {
+      console.error('删除专辑失败:', error)
+      ElMessage.error('删除专辑失败')
+    }
   }
 }
 
