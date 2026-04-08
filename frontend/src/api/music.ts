@@ -23,7 +23,7 @@ export const addMusicToCollection = (data: {
   kind: number
   moaId: number
 }) => {
-  return service.post('/music/collection', { collection: data })
+  return service.post('/music/collection', data)
 }
 
 // 收藏列表管理

@@ -22,7 +22,7 @@
         </el-button>
         <el-dropdown v-else>
           <span class="user-info">
-            {{ username }}
+            {{ username }} ({{ userRole === 1 ? '管理员' : '普通用户' }})
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </span>
           <template #dropdown>
@@ -74,6 +74,34 @@
             <el-icon><UserFilled /></el-icon>
             <span>个人中心</span>
           </el-menu-item>
+          <!-- 管理员菜单 -->
+          <el-sub-menu v-if="userRole === 1" index="/admin">
+            <template #title>
+              <el-icon><Setting /></el-icon>
+              <span>管理中心</span>
+            </template>
+            <el-menu-item index="/admin/users">
+              <span>用户管理</span>
+            </el-menu-item>
+            <el-menu-item index="/admin/music">
+              <span>音乐管理</span>
+            </el-menu-item>
+            <el-menu-item index="/admin/album">
+              <span>专辑管理</span>
+            </el-menu-item>
+            <el-menu-item index="/admin/artist">
+              <span>歌手管理</span>
+            </el-menu-item>
+            <el-menu-item index="/admin/category">
+              <span>分类管理</span>
+            </el-menu-item>
+            <el-menu-item index="/admin/orders">
+              <span>订单管理</span>
+            </el-menu-item>
+            <el-menu-item index="/admin/site">
+              <span>网站信息管理</span>
+            </el-menu-item>
+          </el-sub-menu>
         </el-menu>
       </el-aside>
       
@@ -90,9 +118,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { House, CollectionTag, Headset, User, ShoppingCart, Grid, UserFilled, Moon, Sunny, ArrowDown } from '@element-plus/icons-vue'
+import { House, CollectionTag, Headset, User, ShoppingCart, Grid, UserFilled, Moon, Sunny, ArrowDown, Setting } from '@element-plus/icons-vue'
+import tokenManager from '../utils/tokenManager'
 
 const router = useRouter()
 const route = useRoute()
@@ -103,6 +132,7 @@ const isDark = ref(false)
 // 登录状态
 const isLoggedIn = ref(false)
 const username = ref('')
+const userRole = ref(0) // 0表示普通用户，1表示管理员
 
 // 滚动进度
 const progress = ref(0)
@@ -131,21 +161,37 @@ const toggleTheme = () => {
 
 // 退出登录
 const logout = () => {
-  localStorage.removeItem('token')
-  localStorage.removeItem('user')
+  tokenManager.clearToken()
+  tokenManager.clearUser()
   isLoggedIn.value = false
   username.value = ''
+  userRole.value = 0
   router.push('/login')
 }
 
 // 计算滚动进度
-const handleScroll = () => {
-  const scrollTop = document.documentElement.scrollTop || document.body.scrollTop
-  const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight
-  const clientHeight = document.documentElement.clientHeight || window.innerHeight
+const handleScroll = (event: Event) => {
+  const target = event.target as HTMLElement
+  const scrollTop = target.scrollTop
+  const scrollHeight = target.scrollHeight
+  const clientHeight = target.clientHeight
   const scrollPercentage = (scrollTop / (scrollHeight - clientHeight)) * 100
   progress.value = Math.min(scrollPercentage, 100)
 }
+
+// 监听用户信息变化
+const user = tokenManager.getReactiveUser()
+watch(user, (newUser) => {
+  if (newUser) {
+    isLoggedIn.value = true
+    username.value = newUser.username
+    userRole.value = newUser.role || 0
+  } else {
+    isLoggedIn.value = false
+    username.value = ''
+    userRole.value = 0
+  }
+}, { immediate: true })
 
 // 初始化
 onMounted(() => {
@@ -156,22 +202,20 @@ onMounted(() => {
     document.body.classList.add('dark-theme')
   }
   
-  // 检查登录状态
-  const user = localStorage.getItem('user')
-  if (user) {
-    const userObj = JSON.parse(user)
-    isLoggedIn.value = true
-    username.value = userObj.username
+  // 添加滚动事件监听器到main-content元素
+  const mainContent = document.querySelector('.main-content')
+  if (mainContent) {
+    mainContent.addEventListener('scroll', handleScroll)
   }
-  
-  // 添加滚动事件监听器
-  window.addEventListener('scroll', handleScroll)
 })
 
 // 清理
 onUnmounted(() => {
   // 移除滚动事件监听器
-  window.removeEventListener('scroll', handleScroll)
+  const mainContent = document.querySelector('.main-content')
+  if (mainContent) {
+    mainContent.removeEventListener('scroll', handleScroll)
+  }
 })
 </script>
 

@@ -107,6 +107,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { getCategoryList } from '../api/category'
 import { getMusicList } from '../api/music'
 import { addToCart } from '../api/cart'

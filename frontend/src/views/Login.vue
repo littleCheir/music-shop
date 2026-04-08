@@ -30,6 +30,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { login, register } from '../api/auth'
+import tokenManager from '../utils/tokenManager'
 
 const router = useRouter()
 const formRef = ref()
@@ -63,8 +64,11 @@ const handleSubmit = async () => {
     
     if (loginRes.code === 1) {
       // 登录成功
-      localStorage.setItem('token', loginRes.data.token)
-      localStorage.setItem('user', JSON.stringify({ username: form.username }))
+      tokenManager.setToken(loginRes.data.token)
+      tokenManager.setUser({ 
+        username: form.username, 
+        role: loginRes.data.role 
+      })
       message.value = '登录成功'
       messageType.value = 'success-message'
       setTimeout(() => {
@@ -77,8 +81,11 @@ const handleSubmit = async () => {
         // 注册成功后自动登录
         const loginAgainRes = await login(form)
         if (loginAgainRes.code === 1) {
-          localStorage.setItem('token', loginAgainRes.data.token)
-          localStorage.setItem('user', JSON.stringify({ username: form.username }))
+          tokenManager.setToken(loginAgainRes.data.token)
+          tokenManager.setUser({ 
+            username: form.username, 
+            role: loginAgainRes.data.role 
+          })
           message.value = '注册并登录成功'
           messageType.value = 'success-message'
           setTimeout(() => {

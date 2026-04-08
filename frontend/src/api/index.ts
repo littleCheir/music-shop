@@ -1,4 +1,5 @@
 import axios from 'axios'
+import tokenManager from '../utils/tokenManager'
 
 // 创建axios实例
 const service = axios.create({
@@ -9,10 +10,10 @@ const service = axios.create({
 // 请求拦截器
 service.interceptors.request.use(
   config => {
-    // 从localStorage中获取token
-    const token = localStorage.getItem('token')
+    // 从内存中获取token
+    const token = tokenManager.getToken()
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`
+      config.headers.token = token
     }
     return config
   },
@@ -30,7 +31,8 @@ service.interceptors.response.use(
     // 处理401错误
     if (error.response && error.response.status === 401) {
       // 清除token
-      localStorage.removeItem('token')
+      tokenManager.clearToken()
+      tokenManager.clearUser()
       // 跳转到登录页
       window.location.href = '/login'
     }

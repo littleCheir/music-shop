@@ -2,12 +2,12 @@ import service from './index'
 
 // 登录接口
 export const login = (data: { username: string; password: string }) => {
-  return service.post('/login', { user: data })
+  return service.post('/login', data)
 }
 
 // 注册接口
 export const register = (data: { username: string; password: string; phone?: string; gender?: number }) => {
-  return service.post('/open/user', { user: data })
+  return service.post('/open/user', data)
 }
 
 // 修改密码接口

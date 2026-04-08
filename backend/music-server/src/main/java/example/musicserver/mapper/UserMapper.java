@@ -18,8 +18,8 @@ public interface UserMapper {
      * @param user
      */
     @AutoFill(value = OperationType.INSERT)
-    @Insert("insert into music_shop.user (username, gender, phone, update_time, create_time) " +
-            "values (#{username}, #{gender}, #{phone}, #{updateTime}, #{createTime})")
+    @Insert("insert into music_shop.user (username, password, gender, phone, update_time, create_time) " +
+            "values (#{username}, #{password}, #{gender}, #{phone}, #{updateTime}, #{createTime})")
     void add(User user);
 
     /**

@@ -48,6 +48,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { getCartList, deleteCartItem, clearCart } from '../api/cart'
 import { createOrder } from '../api/order'
 

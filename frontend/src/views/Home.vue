@@ -111,6 +111,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { getMusicList } from '../api/music'
 import { getAlbumList } from '../api/album'
 import { getArtistList } from '../api/artist'

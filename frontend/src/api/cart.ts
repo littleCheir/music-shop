@@ -7,7 +7,7 @@ export const addToCart = (data: {
   moaId: number
   price: number
 }) => {
-  return service.post('/shoppingCart', { shoppingCart: data })
+  return service.post('/shoppingCart', data)
 }
 
 // 查看购物车列表
