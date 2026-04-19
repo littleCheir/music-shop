@@ -194,7 +194,7 @@ const addToCart = async (item: any) => {
     }
 
     const data = {
-      kind: item.albumId ? 2 : 1, // 1表示音乐，2表示专辑
+      kind: item.albumId ? 1 : 2, // 1表示专辑，2表示音乐
       moaId: item.albumId || item.mid,
       price: item.price
     }

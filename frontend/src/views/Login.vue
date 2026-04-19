@@ -60,14 +60,18 @@ const handleSubmit = async () => {
     loading.value = true
     
     // 先尝试登录
+    console.log('登录请求开始', form)
     const loginRes = await login(form)
+    console.log('登录请求结果', loginRes)
     
     if (loginRes.code === 1) {
       // 登录成功
+      console.log('登录成功', loginRes.data)
       tokenManager.setToken(loginRes.data.token)
       tokenManager.setUser({ 
         username: form.username, 
-        role: loginRes.data.role 
+        role: loginRes.data.role,
+        uid: loginRes.data.uid
       })
       message.value = '登录成功'
       messageType.value = 'success-message'
@@ -76,15 +80,20 @@ const handleSubmit = async () => {
       }, 1000)
     } else {
       // 登录失败，尝试注册
+      console.log('登录失败，尝试注册')
       const registerRes = await register(form)
+      console.log('注册请求结果', registerRes)
       if (registerRes.code === 1) {
         // 注册成功后自动登录
+        console.log('注册成功，自动登录')
         const loginAgainRes = await login(form)
+        console.log('自动登录结果', loginAgainRes)
         if (loginAgainRes.code === 1) {
           tokenManager.setToken(loginAgainRes.data.token)
           tokenManager.setUser({ 
             username: form.username, 
-            role: loginAgainRes.data.role 
+            role: loginAgainRes.data.role,
+            uid: loginAgainRes.data.uid
           })
           message.value = '注册并登录成功'
           messageType.value = 'success-message'
@@ -98,6 +107,7 @@ const handleSubmit = async () => {
       }
     }
   } catch (error) {
+    console.error('登录失败', error)
     message.value = '操作失败，请重试'
     messageType.value = 'error-message'
   } finally {

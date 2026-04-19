@@ -16,8 +16,8 @@ export const getCartList = () => {
 }
 
 // 删除购物车商品
-export const deleteCartItem = (spid: number[]) => {
-  return service.delete('/shoppingCart', { params: { spid } })
+export const deleteCartItem = (ids: number[]) => {
+  return service.delete('/shoppingCart', { params: { ids } })
 }
 
 // 清空购物车

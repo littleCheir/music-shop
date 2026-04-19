@@ -17,6 +17,8 @@ public class ShoppingCartVO {
     private Long uid;
     private Long kind;
     private String name;
+    private Long moaId;
+    private Long price;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 

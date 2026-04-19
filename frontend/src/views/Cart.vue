@@ -4,18 +4,18 @@
     
     <div v-if="isLoggedIn">
       <!-- 购物车列表 -->
-      <el-table :data="cartList" style="width: 100%">
+      <el-table :data="cartList" style="width: 100%; max-height: 500px; overflow-y: auto;">
         <el-table-column type="selection" width="55" />
         <el-table-column prop="name" label="商品名称" width="300" />
         <el-table-column prop="kind" label="商品类型" width="100">
           <template #default="scope">
-            {{ scope.row.kind === 1 ? '音乐' : '专辑' }}
+            {{ scope.row.kind === 1 ? '专辑' : '音乐' }}
           </template>
         </el-table-column>
         <el-table-column prop="price" label="价格" width="100" />
         <el-table-column label="操作" width="150">
           <template #default="scope">
-            <el-button type="danger" size="small" @click="deleteCartItem(scope.row.spid)">
+            <el-button type="danger" size="small" @click="handleDeleteCartItem(scope.row.spid)">
               删除
             </el-button>
           </template>
@@ -24,13 +24,13 @@
 
       <!-- 操作栏 -->
       <div class="cart-actions">
-        <el-button type="danger" @click="clearCart">
+        <el-button type="danger" @click="handleClearCart">
           清空购物车
         </el-button>
         <div class="total-section">
           <span class="total-text">总计：</span>
           <span class="total-price">¥{{ totalPrice }}</span>
-          <el-button type="primary" @click="createOrder">
+          <el-button type="primary" @click="handleCreateOrder">
             结算
           </el-button>
         </div>
@@ -58,15 +58,20 @@ const isLoggedIn = ref(false)
 
 // 计算总价格
 const totalPrice = computed(() => {
-  return cartList.value.reduce((sum, item) => sum + item.price, 0)
+  return cartList.value.reduce((sum, item) => {
+    // 确保item.price存在且是数字
+    return sum + (Number(item.price) || 0)
+  }, 0)
 })
 
 // 加载购物车列表
 const loadCartList = async () => {
   try {
     const res = await getCartList()
+    console.log('购物车列表响应:', res)
     if (res.code === 1) {
-      cartList.value = res.data || []
+      // 根据后端返回的数据结构，购物车列表在res.data.rows中
+      cartList.value = res.data?.rows || []
     }
   } catch (error) {
     console.error('加载购物车失败:', error)
@@ -74,7 +79,7 @@ const loadCartList = async () => {
 }
 
 // 删除购物车商品
-const deleteCartItem = async (spid: number) => {
+const handleDeleteCartItem = async (spid: number) => {
   try {
     const res = await deleteCartItem([spid])
     if (res.code === 1) {
@@ -88,7 +93,7 @@ const deleteCartItem = async (spid: number) => {
 }
 
 // 清空购物车
-const clearCart = async () => {
+const handleClearCart = async () => {
   try {
     const res = await clearCart()
     if (res.code === 1) {
@@ -102,7 +107,7 @@ const clearCart = async () => {
 }
 
 // 创建订单
-const createOrder = async () => {
+const handleCreateOrder = async () => {
   try {
     if (cartList.value.length === 0) {
       ElMessage.warning('购物车为空')

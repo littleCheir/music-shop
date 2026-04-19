@@ -23,31 +23,34 @@
           <div class="orders-header">
             <h3>我的订单</h3>
           </div>
-          <el-table :data="orderList" style="width: 100%">
-            <el-table-column prop="oid" label="订单ID" width="120" />
-            <el-table-column prop="price" label="总价格" width="100">
-              <template #default="scope">
-                ¥{{ scope.row.price }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" width="100">
-              <template #default="scope">
-                {{ getOrderStatusText(scope.row.status) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="创建时间" width="180">
-              <template #default="scope">
-                {{ formatTime(scope.row.createTime) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="150">
-              <template #default="scope">
-                <el-button type="info" size="small" @click="viewOrderDetail(scope.row.oid)">
-                  查看详情
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+          <!-- 订单表格滚动容器 -->
+          <div class="order-table-wrapper">
+            <el-table :data="orderList" style="width: 100%">
+              <el-table-column prop="oid" label="订单ID" width="120" />
+              <el-table-column prop="price" label="总价格" width="100">
+                <template #default="scope">
+                  ¥{{ scope.row.price }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="status" label="状态" width="100">
+                <template #default="scope">
+                  {{ getOrderStatusText(scope.row.status) }}
+                </template>
+              </el-table-column>
+              <el-table-column label="创建时间" width="180">
+                <template #default="scope">
+                  {{ formatTime(scope.row.createTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="150">
+                <template #default="scope">
+                  <el-button type="info" size="small" @click="viewOrderDetail(scope.row.oid)">
+                    查看详情
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
           <div class="pagination-container" v-if="total > 0">
             <el-pagination
               v-model:current-page="currentPage"
@@ -62,31 +65,38 @@
           <div class="favorites-header">
             <h3>我的收藏</h3>
           </div>
-          <el-table :data="favoritesList" style="width: 100%">
-            <el-table-column prop="type" label="类型" width="100">
-              <template #default="scope">
-                {{ scope.row.type === 1 ? '音乐' : '专辑' }}
-              </template>
-            </el-table-column>
-            <el-table-column label="名称" width="200">
-              <template #default="scope">
-                {{ scope.row.mname || scope.row.aname }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="singer" label="歌手" width="150" />
-            <el-table-column label="收藏时间" width="180">
-              <template #default="scope">
-                {{ formatTime(scope.row.createTime) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="150">
-              <template #default="scope">
-                <el-button type="danger" size="small" @click="removeFavorite(scope.row)">
-                  取消收藏
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+          <!-- 收藏列表滚动（已优化样式） -->
+          <div class="favorite-table-wrapper">
+            <el-table :data="favoritesList" style="width: 100%">
+              <el-table-column prop="kind" label="类型" width="100">
+                <template #default="scope">
+                  {{ scope.row.kind === 1 ? '专辑' : '音乐' }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="name" label="名称" width="200" >
+                <template #default="scope">
+                  {{ scope.row.moaName }}
+                </template>
+              </el-table-column>
+              <el-table-column label="歌手" width="150">
+                <template #default="scope">
+                  {{ scope.row.singer || '未知' }}
+                </template>
+              </el-table-column>
+              <el-table-column label="收藏时间" width="180">
+                <template #default="scope">
+                  {{ formatTime(scope.row.createTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="150">
+                <template #default="scope">
+                  <el-button type="danger" size="small" @click="removeFavorite(scope.row)">
+                    取消收藏
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
           <div class="pagination-container" v-if="favoritesTotal > 0">
             <el-pagination
               v-model:current-page="favoritesPage"
@@ -134,7 +144,8 @@
       title="订单详情"
       width="80%"
     >
-      <div v-if="currentOrder.oid">
+      <!-- 订单详情内容滚动容器 -->
+      <div class="order-detail-content" v-if="currentOrder.oid">
         <p><strong>订单ID：</strong>{{ currentOrder.oid }}</p>
         <p><strong>创建时间：</strong>{{ formatTime(currentOrder.createTime) }}</p>
         <p><strong>总价格：</strong>¥{{ currentOrder.price }}</p>
@@ -144,7 +155,7 @@
           <el-table-column prop="name" label="商品名称" width="300" />
           <el-table-column prop="kind" label="商品类型" width="100">
             <template #default="scope">
-              {{ scope.row.kind === 1 ? '音乐' : '专辑' }}
+              {{ scope.row.kind === 1 ? '专辑' : '音乐' }}
             </template>
           </el-table-column>
           <el-table-column prop="price" label="价格" width="100">
@@ -161,7 +172,7 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { getOrderList, getOrderDetail } from '../api/order'
 import { changePassword } from '../api/auth'
 import { collectionApi } from '../api'
@@ -243,7 +254,8 @@ const loadFavoritesList = async () => {
   try {
     const response = await collectionApi.getCollectionList({
       page: favoritesPage.value,
-      pageSize: favoritesPageSize.value
+      pageSize: favoritesPageSize.value,
+      kind: 0 // 0表示查询所有类型的收藏，1表示专辑，2表示音乐
     })
     if (response.code === 1) {
       favoritesList.value = response.data.rows || []
@@ -251,6 +263,7 @@ const loadFavoritesList = async () => {
     }
   } catch (error) {
     console.error('获取收藏列表失败:', error)
+    ElMessage.error('获取收藏列表失败')
   }
 }
 
@@ -266,10 +279,21 @@ const removeFavorite = async (item: any) => {
         type: 'warning'
       }
     )
-    const response = await collectionApi.deleteCollection([item.cid])
+    // 检查item对象的结构，确定正确的收藏ID字段
+    console.log('取消收藏的item:', item)
+    // 使用正确的收藏ID字段
+    const collectionId = item.coId
+    if (!collectionId) {
+      ElMessage.error('收藏ID不存在')
+      return
+    }
+    const response = await collectionApi.deleteCollection(collectionId)
+    console.log('取消收藏响应:', response)
     if (response.code === 1) {
       ElMessage.success('取消收藏成功')
       loadFavoritesList()
+    } else {
+      ElMessage.error(response.msg || '取消收藏失败')
     }
   } catch (error) {
     if (error !== 'cancel') {
@@ -292,7 +316,7 @@ const handleSizeChange = (size: number) => {
   loadOrderList()
 }
 
-const handleCurrentChange = (current: number) => {
+const handlePageChange = (current: number) => {
   currentPage.value = current
   loadOrderList()
 }
@@ -410,8 +434,12 @@ watch(activeTab, (newTab) => {
 </script>
 
 <style scoped>
+/* 核心：个人中心主容器滚动（适配屏幕高度） */
 .profile-container {
   padding: 20px 0;
+  max-height: calc(100vh - 120px); /* 占满屏幕剩余高度 */
+  overflow-y: auto; /* 垂直滚动条 */
+  padding-right: 8px; /* 避免滚动条遮挡内容 */
 }
 
 .page-title {
@@ -448,10 +476,31 @@ watch(activeTab, (newTab) => {
   color: var(--text-color);
 }
 
-.pagination-section {
+/* 订单表格滚动容器 */
+.order-table-wrapper {
+  max-height: 450px;
+  overflow-y: auto;
+  margin-bottom: 20px;
+}
+
+/* 收藏表格滚动容器 */
+.favorite-table-wrapper {
+  max-height: 500px;
+  overflow-y: auto;
+  margin-bottom: 20px;
+}
+
+/* 订单详情弹窗内容滚动 */
+.order-detail-content {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.pagination-container {
   display: flex;
   justify-content: center;
-  margin-top: 30px;
+  margin-top: 20px;
 }
 
 .login-prompt {
@@ -471,9 +520,26 @@ watch(activeTab, (newTab) => {
   color: var(--text-color);
 }
 
+/* 美化滚动条样式（全局生效） */
+:deep(::-webkit-scrollbar) {
+  width: 6px;
+  height: 6px;
+}
+:deep(::-webkit-scrollbar-thumb) {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+:deep(::-webkit-scrollbar-thumb:hover) {
+  background: #9ca3af;
+}
+:deep(::-webkit-scrollbar-track) {
+  background: #f9fafb;
+}
+
 @media screen and (max-width: 768px) {
   .profile-container {
     padding: 10px 0;
+    max-height: calc(100vh - 80px);
   }
   
   .page-title {
@@ -484,6 +550,16 @@ watch(activeTab, (newTab) => {
   .user-info-card,
   .order-list-card {
     margin-bottom: 20px;
+  }
+
+  .profile-tabs {
+    overflow-y: auto;         
+    overflow-x: hidden;       
+  }
+
+  .order-table-wrapper,
+  .favorite-table-wrapper {
+    max-height: 350px;
   }
 }
 </style>

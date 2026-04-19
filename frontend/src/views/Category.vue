@@ -196,7 +196,7 @@ const addToCart = async (music: any) => {
     const userObj = JSON.parse(user)
     const data = {
       uid: userObj.uid || 1, // 临时ID，实际应该从用户信息中获取
-      kind: 1, // 1表示音乐
+      kind: 2, // 2表示音乐
       moaId: music.mid,
       price: music.price
     }
@@ -223,7 +223,7 @@ const addToCollection = async (music: any) => {
     const userObj = JSON.parse(user)
     const data = {
       uid: userObj.uid || 1, // 临时ID，实际应该从用户信息中获取
-      kind: 1, // 1表示音乐
+      kind: 2, // 2表示音乐
       moaId: music.mid
     }
 

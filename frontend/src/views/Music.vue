@@ -167,7 +167,7 @@ const addToCart = async (music: any) => {
     }
 
     const data = {
-      kind: 1, // 1表示音乐
+      kind: 2, // 2表示音乐
       moaId: music.mid,
       price: music.price
     }
@@ -193,8 +193,10 @@ const addToCollection = async (music: any) => {
       return
     }
 
+    const userObj = JSON.parse(user)
     const data = {
-      kind: 1, // 1表示音乐
+      uid: userObj.uid || userObj.userId, // 确保传递uid参数
+      kind: 2, // 2表示音乐
       moaId: music.mid
     }
 

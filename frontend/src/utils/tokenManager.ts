@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 
 class TokenManager {
   private token = ref<string | null>(localStorage.getItem('token'));
-  private user = ref<{ username: string; role: number } | null>(localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')!) : null);
+  private user = ref<{ username: string; role: number; uid?: number } | null>(localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')!) : null);
 
   constructor() {
     // 监听token变化，同步到localStorage
@@ -41,12 +41,12 @@ class TokenManager {
   }
 
   // 设置用户信息
-  setUser(user: { username: string; role: number }): void {
+  setUser(user: { username: string; role: number; uid?: number }): void {
     this.user.value = user;
   }
 
   // 获取用户信息
-  getUser(): { username: string; role: number } | null {
+  getUser(): { username: string; role: number; uid?: number } | null {
     return this.user.value;
   }
 

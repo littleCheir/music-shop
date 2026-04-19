@@ -3,6 +3,8 @@ package example.musicserver.server.Impl;
 import com.github.pagehelper.Page;
 import example.musiccommen.context.ThreadLocalContext;
 import example.musiccommen.result.PageResult;
+import example.musicpojo.entity.Album;
+import example.musicpojo.entity.Music;
 import example.musicpojo.entity.ShoppingCart;
 import example.musicpojo.vo.ShoppingCartVO;
 import example.musicserver.mapper.ShoppingCartMapper;
@@ -17,6 +19,10 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     @Autowired
     private ShoppingCartMapper shoppingCartMapper;
+    @Autowired
+    private MusicServiceImpl musicService;
+    @Autowired
+    private AlbumServiceImpl albumService;
 
     /**
      * 添加购物车
@@ -43,6 +49,18 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         long total = shoppingCartMapper.count(uid);
         //查询结果
         List<ShoppingCartVO> result = shoppingCartMapper.findAll(uid);
+        for (ShoppingCartVO shoppingCartVO : result) {
+            Long moaId = shoppingCartVO.getMoaId();
+            Integer price;
+            if (shoppingCartVO.getKind() == 1) {
+                Album album = albumService.getAlbumById(moaId);
+                price = album.getPrice();
+            } else {
+                Music music = musicService.getMusicById(moaId);
+                price = music.getPrice();
+            }
+            shoppingCartVO.setPrice(Long.valueOf(price));
+        }
         return new PageResult(total, result);
     }
 
