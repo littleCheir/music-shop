@@ -106,8 +106,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { getAlbumList, getAlbumMusicList } from '../api/album'
-import { addToCart } from '../api/cart'
+import { cartApi } from '../api'
 
 const router = useRouter()
 const searchQuery = ref('')
@@ -192,17 +193,17 @@ const addToCart = async (item: any) => {
       return
     }
 
-    const userObj = JSON.parse(user)
     const data = {
-      uid: userObj.uid || 1, // 临时ID，实际应该从用户信息中获取
       kind: item.albumId ? 2 : 1, // 1表示音乐，2表示专辑
       moaId: item.albumId || item.mid,
       price: item.price
     }
 
-    const res = await addToCart(data)
-    if (res.code === 200) {
+    const res = await cartApi.addToCart(data)
+    if (res.code === 1) {
       ElMessage.success('添加到购物车成功')
+    } else {
+      ElMessage.error(res.msg || '添加到购物车失败')
     }
   } catch (error) {
     console.error('添加到购物车失败:', error)

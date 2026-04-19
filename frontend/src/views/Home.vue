@@ -247,7 +247,11 @@ onMounted(() => {
 
 <style scoped>
 .home-container {
-  padding: 20px 0;
+  height: 100vh;            /* 占满整个视口高度 */
+  overflow-y: auto;         /* 内容超出时显示垂直滚动条 */
+  overflow-x: hidden;       /* 隐藏水平滚动条（可选） */
+  padding: 20px;            /* 保持原有内边距 */
+  box-sizing: border-box;   /* 确保 padding 包含在高度内，避免溢出 */
 }
 
 .search-section {

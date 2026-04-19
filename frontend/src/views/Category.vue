@@ -278,7 +278,7 @@ onMounted(() => {
 
 .category-list-card,
 .music-list-card {
-  height: 100%;
+  height: 90%;
 }
 
 .card-header {
@@ -295,6 +295,8 @@ onMounted(() => {
 
 .category-menu {
   border-right: none;
+  height: 600px;
+  overflow-y: auto;
 }
 
 .music-list {

@@ -99,8 +99,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getMusicList } from '../api/music'
-import { addToCart } from '../api/cart'
-import { addMusicToCollection } from '../api/music'
+import { cartApi, collectionApi } from '../api'
 
 const router = useRouter()
 const route = useRoute()
@@ -167,17 +166,17 @@ const addToCart = async (music: any) => {
       return
     }
 
-    const userObj = JSON.parse(user)
     const data = {
-      uid: userObj.uid || 1, // 临时ID，实际应该从用户信息中获取
       kind: 1, // 1表示音乐
       moaId: music.mid,
       price: music.price
     }
 
-    const res = await addToCart(data)
-    if (res.code === 200) {
+    const res = await cartApi.addToCart(data)
+    if (res.code === 1) {
       ElMessage.success('添加到购物车成功')
+    } else {
+      ElMessage.error(res.msg || '添加到购物车失败')
     }
   } catch (error) {
     console.error('添加到购物车失败:', error)
@@ -194,16 +193,16 @@ const addToCollection = async (music: any) => {
       return
     }
 
-    const userObj = JSON.parse(user)
     const data = {
-      uid: userObj.uid || 1, // 临时ID，实际应该从用户信息中获取
       kind: 1, // 1表示音乐
       moaId: music.mid
     }
 
-    const res = await addMusicToCollection(data)
-    if (res.code === 200) {
+    const res = await collectionApi.addCollection(data)
+    if (res.code === 1) {
       ElMessage.success('收藏成功')
+    } else {
+      ElMessage.error(res.msg || '收藏失败')
     }
   } catch (error) {
     console.error('收藏失败:', error)

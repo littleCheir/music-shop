@@ -181,4 +181,36 @@ export const categoryApi = {
   }
 }
 
+// 收藏相关API
+export const collectionApi = {
+  // 获取收藏列表
+  getCollectionList: (params: any) => {
+    return service.get('/collection/page', { params })
+  },
+  // 添加收藏
+  addCollection: (data: any) => {
+    return service.post('/collection', data)
+  },
+  // 删除收藏
+  deleteCollection: (ids: string[]) => {
+    return service.delete('/collection', { params: { ids } })
+  }
+}
+
+// 购物车相关API
+export const cartApi = {
+  // 获取购物车列表
+  getCartList: () => {
+    return service.get('/cart')
+  },
+  // 添加到购物车
+  addToCart: (data: any) => {
+    return service.post('/cart', data)
+  },
+  // 清空购物车
+  clearCart: () => {
+    return service.delete('/cart')
+  }
+}
+
 export default service
