@@ -6,7 +6,7 @@
       <template #header>
         <div class="card-header">
           <h3>用户列表</h3>
-          <el-button type="primary" @click="addUserVisible = true">
+          <el-button type="primary" @click="addUser">
             添加用户
           </el-button>
         </div>
@@ -32,26 +32,29 @@
       
       <!-- 用户列表 -->
       <el-table :data="userList" style="width: 100%">
-        <el-table-column prop="userId" label="用户ID" width="100" />
         <el-table-column prop="username" label="用户名" width="200" />
         <el-table-column prop="role" label="角色" width="100">
           <template #default="scope">
-            {{ scope.row.role === 1 ? '管理员' : '普通用户' }}
+            {{ scope.row.role === 2 ? '管理员' : '普通用户' }}
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="100">
           <template #default="scope">
-            {{ scope.row.status === 1 ? '启用' : '禁用' }}
+            {{ scope.row.status === 1 ? '禁用' : '正常' }}
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="200" />
+        <el-table-column prop="createTime" label="创建时间" width="200">
+          <template #default="scope">
+            {{ formatDate(scope.row.createTime) }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="200">
           <template #default="scope">
             <el-button type="primary" size="small" @click="editUser(scope.row)">
               编辑
             </el-button>
             <el-button type="danger" size="small" @click="deleteUser(scope.row)">
-              {{ scope.row.status === 1 ? '禁用' : '启用' }}
+              {{ scope.row.status === 1 ? '启用' : '禁用' }}
             </el-button>
           </template>
         </el-table-column>
@@ -92,8 +95,8 @@
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-select v-model="userForm.status" placeholder="选择状态">
-            <el-option label="启用" value="1" />
-            <el-option label="禁用" value="0" />
+            <el-option label="启用" value="0" />
+            <el-option label="禁用" value="1" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -141,6 +144,13 @@ const userRules = {
   status: [
     { required: true, message: '请选择状态', trigger: 'blur' }
   ]
+}
+
+// 格式化日期
+const formatDate = (dateArray: number[]) => {
+  if (!dateArray || dateArray.length < 3) return ''
+  const [year, month, day, hour = 0, minute = 0, second = 0] = dateArray
+  return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')} ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}:${second.toString().padStart(2, '0')}`
 }
 
 // 加载用户列表

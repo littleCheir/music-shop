@@ -77,8 +77,15 @@
         <el-form-item label="专辑名称" prop="aname">
           <el-input v-model="albumForm.aname" placeholder="请输入专辑名称" />
         </el-form-item>
-        <el-form-item label="歌手" prop="singer">
-          <el-input v-model="albumForm.singer" placeholder="请输入歌手名称" />
+        <el-form-item label="歌手" prop="singerId">
+          <el-select v-model="albumForm.singerId" placeholder="请选择歌手" clearable>
+            <el-option
+              v-for="singer in singerList"
+              :key="singer.singerId"
+              :label="singer.sname"
+              :value="singer.singerId"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="价格" prop="price">
           <el-input v-model.number="albumForm.price" placeholder="请输入价格" type="number" />
@@ -97,9 +104,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { albumApi } from '../../api'
+import { albumApi, singerApi } from '../../api'
 
 const albumList = ref([])
+const singerList = ref([])
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
@@ -110,7 +118,7 @@ const addAlbumVisible = ref(false)
 const editingAlbum = ref(null)
 const albumForm = ref({
   aname: '',
-  singer: '',
+  singerId: null as number | null,
   price: 0
 })
 const albumFormRef = ref()
@@ -118,8 +126,8 @@ const albumRules = {
   aname: [
     { required: true, message: '请输入专辑名称', trigger: 'blur' }
   ],
-  singer: [
-    { required: true, message: '请输入歌手名称', trigger: 'blur' }
+  singerId: [
+    { required: true, message: '请选择歌手', trigger: 'change' }
   ],
   price: [
     { required: true, message: '请输入价格', trigger: 'blur' }
@@ -163,6 +171,18 @@ const loadAlbumList = async () => {
   }
 }
 
+// 加载歌手列表
+const loadSingerList = async () => {
+  try {
+    const response = await singerApi.getSingerList({ page: 1, pageSize: 100 })
+    if (response.code === 1) {
+      singerList.value = response.data.rows || []
+    }
+  } catch (error) {
+    console.error('加载歌手列表失败:', error)
+  }
+}
+
 // 搜索
 const handleSearch = () => {
   currentPage.value = 1
@@ -186,7 +206,7 @@ const addAlbum = () => {
   editingAlbum.value = null
   albumForm.value = {
     aname: '',
-    singer: '',
+    singerId: null as number | null,
     price: 0
   }
   addAlbumVisible.value = true
@@ -197,7 +217,7 @@ const editAlbum = (album: any) => {
   editingAlbum.value = album
   albumForm.value = {
     aname: album.aname,
-    singer: album.singer,
+    singerId: album.singerId || null,
     price: album.price
   }
   addAlbumVisible.value = true
@@ -261,6 +281,7 @@ const deleteAlbum = async (album: any) => {
 // 初始化
 onMounted(() => {
   loadAlbumList()
+  loadSingerList()
 })
 </script>
 

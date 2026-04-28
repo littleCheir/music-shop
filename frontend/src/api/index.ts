@@ -57,7 +57,7 @@ export const orderApi = {
   },
   // 更新订单状态
   updateOrderStatus: (params: { oid: string; status: number }) => {
-    return service.put('/order', params)
+    return service.put('/order', {}, { params })
   },
   // 获取订单详情
   getOrderDetail: (oid: string) => {

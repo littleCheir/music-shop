@@ -50,7 +50,7 @@
                   <div class="music-card-body">
                     <p class="singer">{{ music.singer }}</p>
                     <p class="price">¥{{ music.price }}</p>
-                    <el-button type="primary" size="small" @click="addToCart(music)">
+                    <el-button type="primary" size="small" @click="handleAddToCart(music)" :disabled="cartLoading">
                       加入购物车
                     </el-button>
                     <el-button type="success" size="small" @click="addToCollection(music)">
@@ -110,7 +110,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getCategoryList } from '../api/category'
 import { getMusicList } from '../api/music'
-import { addToCart } from '../api/cart'
+import { addToCart as addToCartApi } from '../api/cart'
 import { addMusicToCollection } from '../api/music'
 
 const router = useRouter()
@@ -120,6 +120,7 @@ const musicList = ref([])
 const currentPage = ref(1)
 const pageSize = ref(12)
 const total = ref(0)
+const cartLoading = ref(false)
 
 // 音乐详情
 const dialogVisible = ref(false)
@@ -185,7 +186,9 @@ const handleCurrentChange = (current: number) => {
 }
 
 // 加入购物车
-const addToCart = async (music: any) => {
+const handleAddToCart = async (music: any) => {
+  if (cartLoading.value) return
+
   try {
     const user = localStorage.getItem('user')
     if (!user) {
@@ -193,21 +196,26 @@ const addToCart = async (music: any) => {
       return
     }
 
+    cartLoading.value = true
     const userObj = JSON.parse(user)
     const data = {
-      uid: userObj.uid || 1, // 临时ID，实际应该从用户信息中获取
-      kind: 2, // 2表示音乐
+      uid: userObj.uid || 1,
+      kind: 2,
       moaId: music.mid,
       price: music.price
     }
 
-    const res = await addToCart(data)
-    if (res.code === 200) {
+    const res = await addToCartApi(data)
+    if (res.code === 1) {
       ElMessage.success('添加到购物车成功')
+    } else {
+      ElMessage.error(res.msg || '添加到购物车失败')
     }
   } catch (error) {
     console.error('添加到购物车失败:', error)
     ElMessage.error('添加到购物车失败')
+  } finally {
+    cartLoading.value = false
   }
 }
 
@@ -222,14 +230,16 @@ const addToCollection = async (music: any) => {
 
     const userObj = JSON.parse(user)
     const data = {
-      uid: userObj.uid || 1, // 临时ID，实际应该从用户信息中获取
-      kind: 2, // 2表示音乐
+      uid: userObj.uid || 1,
+      kind: 2,
       moaId: music.mid
     }
 
     const res = await addMusicToCollection(data)
-    if (res.code === 200) {
+    if (res.code === 1) {
       ElMessage.success('收藏成功')
+    } else {
+      ElMessage.error(res.msg || '收藏失败')
     }
   } catch (error) {
     console.error('收藏失败:', error)

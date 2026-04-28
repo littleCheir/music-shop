@@ -27,7 +27,7 @@
             <div class="card-body">
               <p class="singer">{{ album.singer }}</p>
               <p class="price">¥{{ album.price }}</p>
-              <el-button type="primary" size="small" @click="addToCart(album)">
+              <el-button type="primary" size="small" @click="handleAddToCart(album)">
                 加入购物车
               </el-button>
               <el-button type="info" size="small" @click="viewAlbumDetail(album.albumId)">
@@ -67,15 +67,20 @@
         <h3>专辑歌曲</h3>
         <el-table :data="albumMusicList" style="width: 100%">
           <el-table-column prop="mname" label="歌曲名称" width="300" />
-          <el-table-column prop="duration" label="时长" />
-          <el-table-column prop="price" label="价格" />
+          <el-table-column label="时长">
+            <template #default="scope">
+              {{ formatDuration(scope.row.duration) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="价格">
+            <template #default="scope">
+              ¥{{ scope.row.price }}
+            </template>
+          </el-table-column>
           <el-table-column label="操作">
             <template #default="scope">
-              <el-button type="primary" size="small" @click="addToCart(scope.row)">
+              <el-button type="primary" size="small" @click="handleAddToCart(scope.row)">
                 加入购物车
-              </el-button>
-              <el-button type="info" size="small" @click="viewMusicDetail(scope.row)">
-                查看详情
               </el-button>
             </template>
           </el-table-column>
@@ -109,6 +114,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getAlbumList, getAlbumMusicList } from '../api/album'
 import { cartApi } from '../api'
+import { getMusicDetail } from '../api/music'
 
 const router = useRouter()
 const searchQuery = ref('')
@@ -185,7 +191,7 @@ const viewAlbumDetail = async (albumId: number) => {
 }
 
 // 加入购物车
-const addToCart = async (item: any) => {
+const handleAddToCart = async (item: any) => {
   try {
     const user = localStorage.getItem('user')
     if (!user) {
@@ -193,9 +199,19 @@ const addToCart = async (item: any) => {
       return
     }
 
+    const userObj = JSON.parse(user)
+    const isMusic = item.mid !== undefined && item.mid !== null
+    const moaId = isMusic ? item.mid : item.albumId
+    
+    if (!moaId) {
+      ElMessage.error('商品ID不能为空')
+      return
+    }
+
     const data = {
-      kind: item.albumId ? 1 : 2, // 1表示专辑，2表示音乐
-      moaId: item.albumId || item.mid,
+      uid: userObj.uid || 1,
+      kind: isMusic ? 2 : 1,
+      moaId: moaId,
       price: item.price
     }
 
@@ -212,9 +228,20 @@ const addToCart = async (item: any) => {
 }
 
 // 查看音乐详情
-const viewMusicDetail = (music: any) => {
-  currentMusic.value = music
-  musicDialogVisible.value = true
+const viewMusicDetail = async (music: any) => {
+  try {
+    const res = await getMusicDetail(music.mid)
+    if (res.code === 1 && res.data) {
+      currentMusic.value = res.data
+    } else {
+      currentMusic.value = music
+    }
+    musicDialogVisible.value = true
+  } catch (error) {
+    console.error('加载音乐详情失败:', error)
+    currentMusic.value = music
+    musicDialogVisible.value = true
+  }
 }
 
 // 格式化时长

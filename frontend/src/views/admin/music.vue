@@ -75,14 +75,35 @@
         <el-form-item label="音乐名称" prop="mname">
           <el-input v-model="musicForm.mname" placeholder="请输入音乐名称" />
         </el-form-item>
-        <el-form-item label="歌手" prop="singer">
-          <el-input v-model="musicForm.singer" placeholder="请输入歌手名称" />
+        <el-form-item label="歌手" prop="singerId">
+          <el-select v-model="musicForm.singerId" placeholder="请选择歌手" clearable>
+            <el-option
+              v-for="singer in singerList"
+              :key="singer.singerId"
+              :label="singer.sname"
+              :value="singer.singerId"
+            />
+          </el-select>
         </el-form-item>
-        <el-form-item label="分类" prop="category">
-          <el-input v-model="musicForm.category" placeholder="请输入分类" />
+        <el-form-item label="分类" prop="categoryId">
+          <el-select v-model="musicForm.categoryId" placeholder="请选择分类" clearable>
+            <el-option
+              v-for="category in categoryList"
+              :key="category.categoryId"
+              :label="category.cname"
+              :value="category.categoryId"
+            />
+          </el-select>
         </el-form-item>
-        <el-form-item label="专辑" prop="album">
-          <el-input v-model="musicForm.album" placeholder="请输入专辑名称" />
+        <el-form-item label="专辑" prop="albumId">
+          <el-select v-model="musicForm.albumId" placeholder="请选择专辑" clearable>
+            <el-option
+              v-for="album in albumList"
+              :key="album.albumId"
+              :label="album.aname"
+              :value="album.albumId"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="时长" prop="duration">
           <el-input v-model.number="musicForm.duration" placeholder="请输入时长（秒）" type="number" />
@@ -104,9 +125,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { musicApi } from '../../api'
+import { musicApi, singerApi, categoryApi, albumApi } from '../../api'
 
 const musicList = ref([])
+const singerList = ref([])
+const categoryList = ref([])
+const albumList = ref([])
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
@@ -117,9 +141,9 @@ const addMusicVisible = ref(false)
 const editingMusic = ref(null)
 const musicForm = ref({
   mname: '',
-  singer: '',
-  category: '',
-  album: '',
+  singerId: null as number | null,
+  categoryId: null as number | null,
+  albumId: null as number | null,
   duration: 0,
   price: 0
 })
@@ -128,14 +152,14 @@ const musicRules = {
   mname: [
     { required: true, message: '请输入音乐名称', trigger: 'blur' }
   ],
-  singer: [
-    { required: true, message: '请输入歌手名称', trigger: 'blur' }
+  singerId: [
+    { required: true, message: '请选择歌手', trigger: 'change' }
   ],
-  category: [
-    { required: true, message: '请输入分类', trigger: 'blur' }
+  categoryId: [
+    { required: true, message: '请选择分类', trigger: 'change' }
   ],
-  album: [
-    { required: true, message: '请输入专辑名称', trigger: 'blur' }
+  albumId: [
+    { required: true, message: '请选择专辑', trigger: 'change' }
   ],
   duration: [
     { required: true, message: '请输入时长', trigger: 'blur' }
@@ -163,6 +187,42 @@ const loadMusicList = async () => {
   }
 }
 
+// 加载歌手列表
+const loadSingerList = async () => {
+  try {
+    const response = await singerApi.getSingerList({ page: 1, pageSize: 100 })
+    if (response.code === 1) {
+      singerList.value = response.data.rows || []
+    }
+  } catch (error) {
+    console.error('加载歌手列表失败:', error)
+  }
+}
+
+// 加载分类列表
+const loadCategoryList = async () => {
+  try {
+    const response = await categoryApi.getCategoryList()
+    if (response.code === 1) {
+      categoryList.value = response.data || []
+    }
+  } catch (error) {
+    console.error('加载分类列表失败:', error)
+  }
+}
+
+// 加载专辑列表
+const loadAlbumList = async () => {
+  try {
+    const response = await albumApi.getAlbumList({ page: 1, pageSize: 100 })
+    if (response.code === 1) {
+      albumList.value = response.data.rows || []
+    }
+  } catch (error) {
+    console.error('加载专辑列表失败:', error)
+  }
+}
+
 // 搜索
 const handleSearch = () => {
   currentPage.value = 1
@@ -186,9 +246,9 @@ const addMusic = () => {
   editingMusic.value = null
   musicForm.value = {
     mname: '',
-    singer: '',
-    category: '',
-    album: '',
+    singerId: null as number | null,
+    categoryId: null as number | null,
+    albumId: null as number | null,
     duration: 0,
     price: 0
   }
@@ -200,9 +260,9 @@ const editMusic = (music: any) => {
   editingMusic.value = music
   musicForm.value = {
     mname: music.mname,
-    singer: music.singer,
-    category: music.category,
-    album: music.album,
+    singerId: music.singerId || null,
+    categoryId: music.categoryId || null,
+    albumId: music.albumId || null,
     duration: music.duration,
     price: music.price
   }
@@ -267,6 +327,9 @@ const deleteMusic = async (music: any) => {
 // 初始化
 onMounted(() => {
   loadMusicList()
+  loadSingerList()
+  loadCategoryList()
+  loadAlbumList()
 })
 </script>
 
