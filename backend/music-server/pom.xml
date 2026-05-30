@@ -3,16 +3,14 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.6</version>
-        <relativePath/> <!-- lookup parent from repository -->
+        <groupId>com.musicshop</groupId>
+        <artifactId>my-project</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
     </parent>
-    <groupId>example</groupId>
+
     <artifactId>music-server</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
-    <name>music-server</name>
-    <description>music-server</description>
+
     <url/>
     <licenses>
         <license/>
@@ -32,15 +30,15 @@
     <dependencies>
 
         <dependency>
-            <groupId>example.pojo</groupId>
-            <artifactId>music-pojo</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <groupId>com.musicshop</groupId>
+            <artifactId>music-commen</artifactId>
+            <version>1.0-SNAPSHOT</version>
         </dependency>
 
         <dependency>
-            <groupId>example.commen</groupId>
-            <artifactId>music-commen</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <groupId>com.musicshop</groupId>
+            <artifactId>music-pojo</artifactId>
+            <version>1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -144,13 +142,6 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <excludes>
-                        <exclude>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                            <version>1.18.32</version>
-                        </exclude>
-                    </excludes>
                 </configuration>
             </plugin>
         </plugins>
